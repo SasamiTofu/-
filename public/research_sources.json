@@ -1,44 +1,201 @@
 [
   {
-    "type": "official",
-    "title": "ウマ娘公式キャラクター一覧",
+    "name": "Cygames公式キャラクターポータル",
     "url": "https://umamusume.jp/character/",
-    "note": "キャラクター名・公式プロフィール/キャスト確認の起点"
+    "scope": "公式キャラ一覧・個別プロフィール。第一根拠。"
   },
   {
-    "type": "official",
-    "title": "ぱかチューブっ！公式YouTube",
-    "url": "https://pakatube.umamusume.jp/",
-    "note": "トレセン学園生徒紹介Vol.1以降。公式短編紹介をキャラごとに確認"
+    "name": "スペシャルウィーク公式プロフィール",
+    "url": "https://umamusume.jp/character/specialweek/",
+    "scope": "母との約束・性格・夢。"
   },
   {
-    "type": "official",
-    "title": "シンデレラグレイ公式キャラクター紹介",
-    "url": "https://anime-cinderellagray.com/character/",
-    "note": "オグリ・ベルノ・タマモ・ヤエノ等、媒体固有設定"
+    "name": "サイレンススズカ公式プロフィール",
+    "url": "https://umamusume.jp/character/silencesuzuka?name=silencesuzuka",
+    "scope": "大逃げ・性格・スペシャルウィークとの関係。"
   },
   {
-    "type": "official_video",
-    "title": "シンデレラグレイ中央ライバルキャラクターPV",
-    "url": "https://www.youtube.com/watch?v=dtHRS5NOfeA",
-    "note": "ヤエノムテキ、サクラチヨノオー、メジロアルダン、スーパークリーク、ディクタストライカ"
+    "name": "トウカイテイオー公式プロフィール",
+    "url": "https://umamusume.jp/character/tokaiteio/",
+    "scope": "才能・ルドルフへの憧れ・帝王の夢。"
   },
   {
-    "type": "official_video",
-    "title": "シンデレラグレイ タマモクロスPV",
-    "url": "https://www.youtube.com/watch?v=RzdCYuqkptA",
-    "note": "タマモクロスの公式紹介とオグリとの意識関係"
+    "name": "マルゼンスキー公式プロフィール",
+    "url": "https://umamusume.jp/character/maruzensky/",
+    "scope": "走りの喜び・スピード狂・人柄。"
   },
   {
-    "type": "fan_reference",
-    "title": "ウマ娘キャラクター一覧（寮・人物整理）",
-    "url": "https://www.umaiku.app/character",
-    "note": "キャスト・寮分け・登場人物の補助整理。公式設定の代替にはしない"
+    "name": "オグリキャップ公式プロフィール",
+    "url": "https://umamusume.jp/character/oguricap/",
+    "scope": "地方からの転入・故郷の期待・天然・食欲。"
   },
   {
-    "type": "fan_reference",
-    "title": "ウマ娘設定集（ファンwiki）",
-    "url": "https://wikiwiki.jp/vip_umamusu/ウマ娘設定集",
-    "note": "媒体ごとの人物・トレーナー関係を探すための索引。要公式確認"
+    "name": "ゴールドシップ公式プロフィール",
+    "url": "https://umamusume.jp/character/goldship/",
+    "scope": "自由人・トリックスターの性格。"
+  },
+  {
+    "name": "ウオッカ公式プロフィール",
+    "url": "https://umamusume.jp/character/vodka",
+    "scope": "カッコよさ・挑戦者・性格。"
+  },
+  {
+    "name": "ダイワスカーレット公式プロフィール",
+    "url": "https://umamusume.jp/character/daiwascarlet/",
+    "scope": "一番へのこだわり・外面と本性・ライバル関係。"
+  },
+  {
+    "name": "タイキシャトル公式プロフィール",
+    "url": "https://umamusume.jp/character/taikishuttle",
+    "scope": "社交性・寂しがり屋・短距離適性。"
+  },
+  {
+    "name": "TVアニメSeason 1公式キャラクター紹介",
+    "url": "https://anime-umamusume.jp/archive/1st/character/",
+    "scope": "媒体別の人物像と関係性の補助確認。"
+  },
+  {
+    "name": "呼称一覧（非公式補助資料）",
+    "url": "https://lightning-web.com/archives/3865.htm",
+    "scope": "一人称・トレーナー呼称等。公式全台詞での照合ではないため補助扱い。"
+  },
+  {
+    "character": "スペシャルウィーク",
+    "version": "v24",
+    "sources": [
+      {
+        "type": "official_game_character_profile",
+        "title": "スペシャルウィーク｜ウマ娘 プリティーダービー 公式ポータルサイト",
+        "url": "https://umamusume.jp/character/specialweek",
+        "supports": "プロフィール・二人の母・日本一の夢・素直で明るい頑張り屋"
+      },
+      {
+        "type": "official_anime_character",
+        "title": "TVアニメ『ウマ娘 プリティーダービー』Season 1 キャラクター紹介",
+        "url": "https://anime-umamusume.jp/archive/1st/character/01.html",
+        "supports": "上京・お母ちゃん・スズカとの同室・仲間との絆・チームスピカ描写"
+      },
+      {
+        "type": "official_game_main_story",
+        "title": "メインストーリー第1部｜ウマ娘 プリティーダービー 公式ポータルサイト",
+        "url": "https://umamusume.jp/contents/game/mainstory/part1/",
+        "supports": "スペシャルウィークの夢と黄金世代・ライバルとの挑戦の紹介"
+      }
+    ],
+    "scopeNote": {
+      "officiallyVerified": "公式キャラクタープロフィールとアニメSeason 1公式紹介、公式メインストーリー紹介で明示された事実。",
+      "interpretiveRoleplayLayer": "人物の感情遷移・会話上の反応・AI演技禁止事項は、上記公式情報を自然な演技へ変換した補助解釈。公式設定そのものではない。",
+      "notYetVerified": "育成シナリオの全イベント、全育成分岐、全ホーム会話・ボイス、各キャラとのゲーム内呼称の完全照合。",
+      "completionClaim": "公式公開情報の範囲で人物像とAI演技ルールを大幅に深掘りした個別設定。完全な原作全台詞再現・全シナリオ網羅ではない。"
+    }
+  },
+  {
+    "character": "スペシャルウィーク",
+    "version": "v25 web research",
+    "sources": [
+      {
+        "type": "official_profile",
+        "title": "スペシャルウィーク｜ウマ娘公式キャラクターポータル",
+        "url": "https://umamusume.jp/character/specialweek/",
+        "supports": "出生背景、二人の母、日本一の夢、素直で明るい頑張り屋、基本プロフィール"
+      },
+      {
+        "type": "official_character_index",
+        "title": "ウマ娘公式キャラクター一覧",
+        "url": "https://umamusume.jp/character",
+        "supports": "キャラクター名・CV等の公式掲載確認"
+      },
+      {
+        "type": "official_scenario_overview",
+        "title": "ウマ娘公式育成シナリオ紹介",
+        "url": "https://umamusume.jp/contents/game/scenario/",
+        "supports": "育成シナリオの基本枠組み"
+      },
+      {
+        "type": "official_anime_character_reference",
+        "title": "TVアニメSeason 1 キャラクター紹介",
+        "url": "https://anime-umamusume.jp/archive/1st/character/",
+        "supports": "アニメ媒体の人物描写・関係性補助"
+      },
+      {
+        "type": "secondary_story_summary",
+        "title": "日本の総大将スペシャルウィークのストーリーについて（個人プレイ解説）",
+        "url": "https://note.com/uma_katari/n/ncfa13814a736",
+        "supports": "育成シナリオの友人関係・母との約束・成長テーマの要約。筆者の解釈を含むため一次設定と区別"
+      },
+      {
+        "type": "secondary_reference",
+        "title": "ウマ娘攻略Wiki 呼称一覧・スペシャルウィーク項目",
+        "url": "https://umamusume.wikiru.jp/?SandBox%2F%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7=",
+        "supports": "一人称・トレーナー呼称・相互呼称の補助確認。公式全台詞照合ではない"
+      },
+      {
+        "type": "secondary_profile",
+        "title": "ウマ娘攻略Wiki スペシャルウィーク詳細",
+        "url": "https://umamusume.wikiru.jp/?%E3%82%B9%E3%83%9A%E3%82%B7%E3%83%A3%E3%83%AB%E3%82%A6%E3%82%A3%E3%83%BC%E3%82%AF=",
+        "supports": "学年・寮・キャッチコピー・自己紹介の補助情報"
+      }
+    ],
+    "scopeNote": {
+      "primary": "公式プロフィールと公式アニメ・シナリオ紹介を優先。",
+      "secondary": "攻略Wiki・個人プレイ解説は細部の補助。公式設定と同一視しない。",
+      "roleplayInference": "会話の感情モデル、関係性の変化、演技上の禁止事項は原作情報をAI向けに変換した推論。",
+      "limits": "公式ゲーム内の全イベント・全ボイスを直接逐語照合した完全資料ではない。"
+    }
+  },
+  {
+    "character": "スペシャルウィーク",
+    "version": "v26",
+    "sources": [
+      {
+        "type": "official_game_profile",
+        "title": "スペシャルウィーク｜ウマ娘 プリティーダービー 公式ポータル",
+        "url": "https://umamusume.jp/character/specialweek/",
+        "supports": "基本プロフィール、性格、生い立ち、二人の母への誓い、日本一の夢",
+        "confidence": "高"
+      },
+      {
+        "type": "official_game_main_story",
+        "title": "ウマ娘 プリティーダービー 公式メインストーリー第1部",
+        "url": "https://umamusume.jp/contents/game/mainstory/part1/",
+        "supports": "ゲームの物語世界・黄金世代と夢への挑戦の公式紹介。個別育成イベント本文の代替ではない",
+        "confidence": "高"
+      },
+      {
+        "type": "game育成イベント/目標の二次整理",
+        "title": "GameWith スペシャルウィーク育成論・隠しイベント",
+        "url": "https://gamewith.jp/uma-musume/article/show/260293",
+        "supports": "育成目標、G1ライバル戦、隠しイベント「戦友よ」の条件・内容",
+        "confidence": "中"
+      },
+      {
+        "type": "ゲームイベント記録",
+        "title": "スペシャルウィーク育成イベント一覧・プレイ記録",
+        "url": "https://askz.sakura.ne.jp/column/game/uma_musume/list/special_week.html",
+        "supports": "育成イベントの名称・進行構成を照合する補助資料。イベント全文の完全記録ではない",
+        "confidence": "中"
+      },
+      {
+        "type": "voice lines / home / events archive",
+        "title": "Uma Stan Special Week character database",
+        "url": "https://umastan.com/characters/1001?outfit=100103&tab=voices",
+        "supports": "掲載ボイス例、イベント数、日常台詞傾向の補助確認。英訳・収録範囲に限界",
+        "confidence": "中"
+      },
+      {
+        "type": "official_anime",
+        "title": "TVアニメ『ウマ娘 プリティーダービー』Season 1 キャラクター紹介",
+        "url": "https://anime-umamusume.jp/archive/1st/character/",
+        "supports": "アニメ媒体のスペシャルウィーク、スズカ、スピカ内の関係・描写",
+        "confidence": "高（アニメ媒体のみ）"
+      },
+      {
+        "type": "community_voice_addressing_reference",
+        "title": "ウマ娘攻略Wiki 呼称一覧",
+        "url": "https://umamusume.wikiru.jp/?SandBox%2F%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+        "supports": "一人称、トレーナー呼称、他キャラへの呼び方と出典メモ。非公式補助資料",
+        "confidence": "中〜低"
+      }
+    ]
   }
 ]
