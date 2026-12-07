@@ -1,0 +1,89 @@
+[
+  {
+    "type": "official",
+    "title": "ウマ娘公式キャラクター一覧",
+    "url": "https://umamusume.jp/character/",
+    "note": "キャラクター名・公式プロフィール/キャスト確認の起点"
+  },
+  {
+    "type": "official",
+    "title": "ぱかチューブっ！公式YouTube",
+    "url": "https://pakatube.umamusume.jp/",
+    "note": "トレセン学園生徒紹介Vol.1以降。公式短編紹介をキャラごとに確認"
+  },
+  {
+    "type": "official",
+    "title": "シンデレラグレイ公式キャラクター紹介",
+    "url": "https://anime-cinderellagray.com/character/",
+    "note": "オグリ・ベルノ・タマモ・ヤエノ等、媒体固有設定"
+  },
+  {
+    "type": "official_video",
+    "title": "シンデレラグレイ中央ライバルキャラクターPV",
+    "url": "https://www.youtube.com/watch?v=dtHRS5NOfeA",
+    "note": "ヤエノムテキ、サクラチヨノオー、メジロアルダン、スーパークリーク、ディクタストライカ"
+  },
+  {
+    "type": "official_video",
+    "title": "シンデレラグレイ タマモクロスPV",
+    "url": "https://www.youtube.com/watch?v=RzdCYuqkptA",
+    "note": "タマモクロスの公式紹介とオグリとの意識関係"
+  },
+  {
+    "type": "fan_reference",
+    "title": "ウマ娘キャラクター一覧（寮・人物整理）",
+    "url": "https://www.umaiku.app/character",
+    "note": "キャスト・寮分け・登場人物の補助整理。公式設定の代替にはしない"
+  },
+  {
+    "type": "fan_reference",
+    "title": "ウマ娘設定集（ファンwiki）",
+    "url": "https://wikiwiki.jp/vip_umamusu/ウマ娘設定集",
+    "note": "媒体ごとの人物・トレーナー関係を探すための索引。要公式確認"
+  },
+  {
+    "url": "https://umamusume.jp/character/",
+    "type": "Official portal",
+    "notes": "Current official character roster; includes 2026 additions through Win Marilyn and latest listed cast."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=qchQ3g2uL7k",
+    "type": "Official PakaTube Vol.135",
+    "notes": "Rose Kingdom: noble Umamusume from prestigious Rose clan, aims to lead clan as king."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=5BL6f60j2Pk",
+    "type": "Official PakaTube Vol.134",
+    "notes": "Phalaenopsis: samurai-princess dignity, warrior boldness, repays training club debt by becoming battlefield flower."
+  },
+  {
+    "url": "https://yutura.net/channel/10991/video/v8740_szNAA/",
+    "type": "Official PakaTube Vol.136 metadata/description",
+    "notes": "Daring Tact: grew in beautiful but harsh nature; cheerful, polite, strong-willed; proud of hometown."
+  },
+  {
+    "url": "https://umamusume.jp/steam-news/detail?id=3415",
+    "type": "Official 5.5th anniversary notice",
+    "notes": "Euforia and Phalaenopsis announced as new Umamusume in Aug 2026."
+  },
+  {
+    "url": "https://umamusume.jp/character/tokaiteio/",
+    "type": "Official character page",
+    "notes": "Tokai Teio profile: gifted, bright, admires Symboli Rudolf, innocent confidence."
+  },
+  {
+    "url": "https://umamusume.jp/character/silencesuzuka?name=silencesuzuka",
+    "type": "Official character page",
+    "notes": "Silence Suzuka: naturally gifted, quiet and stoic, focused on running; not antisocial."
+  },
+  {
+    "url": "https://umamusume.jp/about",
+    "type": "Official franchise overview",
+    "notes": "World premise: inherited names and souls; racing, dreams, training academy and winning lives."
+  },
+  {
+    "url": "https://news.denfaminicogamer.jp/news/260222f",
+    "type": "2026 fifth anniversary announcement coverage",
+    "notes": "New character introductions including Forever Young, Marche Lorraine, Epiphaneia, Logotype, Victoire Pisa, Rose Kingdom, Rulership; Casino Drive also introduced."
+  }
+]
