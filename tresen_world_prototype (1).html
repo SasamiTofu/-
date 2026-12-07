@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>トレセン・ワールド | 試作版</title>
+<style>
+:root{--bg:#101522;--panel:#1b2435;--panel2:#222e43;--accent:#ff668b;--gold:#ffd36b;--text:#f2f5fb;--muted:#aab5c9;--line:#35425a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111827,#101522 55%,#241a2c);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;min-height:100vh}
+header{padding:18px 16px 12px;background:#141b29ee;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.brand{font-size:19px;font-weight:800;letter-spacing:.04em}.brand span{color:var(--accent)}.sub{font-size:11px;color:var(--muted);margin-top:3px}
+main{padding:14px 13px 90px;max-width:760px;margin:auto}.screen{display:none}.screen.active{display:block}
+.hero{padding:18px;border:1px solid #5b3a55;background:linear-gradient(135deg,#34243b,#202d42);border-radius:18px;margin-bottom:14px}
+.hero h2{margin:0 0 8px;font-size:20px}.hero p{margin:0;color:#d5dbea;font-size:13px;line-height:1.7}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:11px}.card h3{font-size:15px;margin:0 0 9px}.stat{font-size:12px;color:var(--muted)}.big{font-size:22px;font-weight:800;color:var(--gold)}
+button{background:var(--accent);color:#201521;border:0;border-radius:12px;padding:12px 14px;font-weight:750;font-size:14px;cursor:pointer}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.small{padding:8px 10px;font-size:12px}
+input,textarea,select{width:100%;background:#111a29;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;margin:5px 0 10px}
+textarea{min-height:90px;resize:vertical}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.tag{display:inline-block;background:#392b40;color:#ffabc0;padding:4px 8px;border-radius:99px;font-size:11px;margin:2px}
+.story{white-space:pre-wrap;line-height:1.9;font-size:14px;background:#131b2a;padding:15px;border-radius:12px;border-left:3px solid var(--accent)}
+.post{border-bottom:1px solid var(--line);padding:12px 0}.post:last-child{border:0}.posthead{font-size:11px;color:var(--muted);margin-bottom:5px}.postbody{font-size:14px;line-height:1.6}
+nav{position:fixed;bottom:0;left:0;right:0;background:#121a28f5;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:transparent;color:var(--muted);padding:8px 5px;font-size:11px;border-radius:9px}nav button.active{color:var(--accent);background:#302334}
+label{font-size:12px;color:var(--muted)}.notice{font-size:11px;color:var(--muted);line-height:1.6}.titleline{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+</style>
+</head>
+<body>
+<header><div class="brand">トレセン・<span>ワールド</span></div><div class="sub">スマホ向け世界シミュレーター 試作 v0.1</div></header>
+<main>
+<section class="screen active" id="home">
+<div class="hero"><h2>あなたのトレセン生活が始まる。</h2><p>ウマ娘として学園に入り、自由な行動を入力して世界を動かす。キャラクターや世界の状態はこの端末に保存できます。</p></div>
+<div class="grid">
+<div class="card"><div class="stat">日付</div><div class="big" id="day">1日目</div><div class="stat">トレセン学園・朝</div></div>
+<div class="card"><div class="stat">コンディション</div><div class="big" id="condition">良好</div><div class="stat">体力 <span id="energy">80</span> / 100</div></div>
+</div>
+<div class="card"><h3>今日の予定</h3><p id="schedule" class="stat">自由行動。誰と過ごすか、何をするかはあなた次第。</p><button onclick="go('action')">行動を入力する</button></div>
+<div class="card"><h3>世界の最近の動き</h3><p id="event" class="stat">学園はいつも通り賑やか。トラックから練習の掛け声が聞こえる。</p></div>
+<div class="notice">※試作版ではキャラクター会話や描写は簡易生成です。AI API接続後に、原作キャラの細かな性格・口調・関係性を参照した本格生成に拡張できます。</div>
+</section>
+<section class="screen" id="profile">
+<div class="titleline"><h2>自分のウマ娘</h2><button class="small" onclick="save()">保存</button></div>
+<div class="card">
+<label>名前</label><input id="name" placeholder="例：サクラノミライ">
+<label>一人称・呼ばれ方</label><input id="pronoun" placeholder="例：あたし / ミライ">
+<label>性格・雰囲気</label><textarea id="personality" placeholder="例：口数は少ないが負けず嫌い。人には少し素っ気ない。"></textarea>
+<label>外見</label><textarea id="appearance" placeholder="髪型、髪色、目、耳、尻尾、服装など"></textarea>
+<label>脚質・得意距離</label><div class="row"><select id="style"><option>逃げ</option><option>先行</option><option>差し</option><option>追込</option></select><select id="distance"><option>短距離</option><option>マイル</option><option>中距離</option><option>長距離</option></select></div>
+<label>目標・背景</label><textarea id="goal" placeholder="学園に来た理由、夢、苦手なことなど"></textarea>
+<button onclick="save()">プロフィールを保存</button>
+</div>
+</section>
+<section class="screen" id="action">
+<h2>自由行動</h2><div class="card"><p class="stat">短い言葉や曖昧な指示でもOK。試作版では意図を拾い、描写と会話をふくらませます。</p>
+<label>行動・セリフ・状況を入力</label><textarea id="inputAction" placeholder="例：相手を鋭く睨みつける。&#10;例：ゴールドシップに練習を誘う。&#10;例：食堂で黙って隣に座る。"></textarea><div class="row"><button onclick="act()">行動する</button><button class="secondary" onclick="document.getElementById('inputAction').value=''">クリア</button></div></div>
+<div class="card"><h3>シミュレーション結果</h3><div class="story" id="result">ここに行動の描写、会話、相手の反応が表示されます。</div></div>
+</section>
+<section class="screen" id="bbs">
+<h2>匿名掲示板</h2><div class="card"><label>投稿する</label><textarea id="postText" placeholder="学園やレースの話題を自由に投稿"></textarea><button onclick="post()">投稿</button></div><div class="card"><h3>トレセン匿名板</h3><div id="posts"></div></div>
+</section>
+<section class="screen" id="world">
+<h2>世界・設定</h2>
+<div class="card"><h3>舞台</h3><p>日本・トレセン学園を中心としたウマ娘の世界</p><span class="tag">学園生活</span><span class="tag">レース</span><span class="tag">交流</span><span class="tag">自由行動</span></div>
+<div class="card"><h3>時間を進める</h3><p class="stat">1日進めると、日付と体力が変化します。</p><button onclick="advance()">1日進める</button></div>
+<div class="card"><h3>データ管理</h3><div class="row"><button class="secondary" onclick="save()">保存</button><button class="secondary" onclick="resetWorld()">初期化</button></div><p class="notice">プロフィール、日付、掲示板はブラウザ内に保存されます。同じ端末・ブラウザで利用してください。</p></div>
+</section>
+</main>
+<nav>
+<button class="active" onclick="go('home',this)">🏫 ホーム</button><button onclick="go('profile',this)">🐎 自分</button><button onclick="go('action',this)">✍️ 行動</button><button onclick="go('bbs',this)">💬 掲示板</button><button onclick="go('world',this)">🌍 世界</button>
+</nav>
+<script>
+let state={day:1,energy:80,profile:{},posts:[
+{user:"匿名のウマ娘",text:"今日のトラック、朝からすごい気合い入ってる子がいるね。"},
+{user:"名無しのトレーナー",text:"学園の食堂、今日のメニュー何だろう。"}
+]};
+function load(){try{let s=JSON.parse(localStorage.getItem("tresenWorld"));if(s)state=s}catch(e){};for(let k of ["name","pronoun","personality","appearance","style","distance","goal"])document.getElementById(k).value=state.profile[k]||"";refresh()}
+function save(){for(let k of ["name","pronoun","personality","appearance","style","distance","goal"])state.profile[k]=document.getElementById(k).value;localStorage.setItem("tresenWorld",JSON.stringify(state));alert("このブラウザに保存しました！")}
+function go(id,btn){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));if(btn)btn.classList.add("active");else [...document.querySelectorAll("nav button")].find(x=>x.getAttribute("onclick").includes("'"+id+"'"))?.classList.add("active")}
+function act(){let raw=document.getElementById("inputAction").value.trim();if(!raw){alert("行動を入力してね");return}let p=state.profile,name=p.name||"あなた",person=p.personality||"自分の意思を持つウマ娘";let target=raw.match(/(ゴールドシップ|スペシャルウィーク|サイレンススズカ|トウカイテイオー|メジロマックイーン|相手|彼女|彼|友達)/)?.[0]||"相手";
+let text="あなた（"+name+"）は"+raw.replace(/[。！!？?]+$/,"")+"。";
+if(/睨|目を向け|見つめ|鋭い目|眼光/.test(raw)){text="あなたは"+raw.replace(/[。！!？?]+$/,"")+"。"+ "その視線には言葉以上の圧がこもり、空気が張り詰める。相手は一瞬動きを止め、思わず視線を逸らした。";}
+else if(/誘|練習/.test(raw)){text="あなたは"+raw.replace(/[。！!？?]+$/,"")+"。声をかけられた相手は少し驚いた様子を見せたあと、興味深そうに耳を立てる。\\n\\n「いいよ！ どんな練習にする？」";}
+else if(/座|隣/.test(raw)){text="あなたは"+raw.replace(/[。！!？?]+$/,"")+"。椅子が小さく音を立てる。相手はちらりとこちらを見て、特に何も言わず自然に場所を空けた。\\n\\n「……お隣、どうぞ？」";}
+else{text="あなたは"+raw.replace(/[。！!？?]+$/,"")+"。その場の空気や相手の反応を確かめながら、次の動きへ移る。"+ "周囲の喧騒は変わらないが、この小さな行動が今日の出来事のひとつになった。";}
+text+="\\n\\n【行動の意図】"+raw+"\\n【あなたの設定】"+person;
+document.getElementById("result").textContent=text;state.energy=Math.max(0,state.energy-3);refresh();saveSilent()}
+function post(){let t=document.getElementById("postText").value.trim();if(!t)return;state.posts.unshift({user:"名無し",text:t});document.getElementById("postText").value="";refresh();saveSilent()}
+function advance(){state.day++;state.energy=Math.min(100,state.energy+15);document.getElementById("event").textContent="新しい一日が始まった。学園のあちこちで、それぞれの目標に向けた活動が続いている。";refresh();saveSilent()}
+function refresh(){document.getElementById("day").textContent=state.day+"日目";document.getElementById("energy").textContent=state.energy;document.getElementById("posts").innerHTML=state.posts.map(p=>`<div class="post"><div class="posthead">${esc(p.user)} ・ トレセン匿名板</div><div class="postbody">${esc(p.text)}</div></div>`).join("")}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function saveSilent(){localStorage.setItem("tresenWorld",JSON.stringify(state))}
+function resetWorld(){if(confirm("保存データを初期化しますか？")){localStorage.removeItem("tresenWorld");state={day:1,energy:80,profile:{},posts:[]};load()}}
+load();
+</script>
+</body></html>
