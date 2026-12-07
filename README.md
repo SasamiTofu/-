@@ -1,24 +1,20 @@
-# トレセン・ワールド AI版 v0.8（Render公開用）
+# トレセン・ワールド v0.11 リビルド版
 
-スマホのブラウザから遊ぶためのNode.js/Express版です。
+## Renderへのアップロード
+1. ZIPを展開
+2. GitHubリポジトリ内の古いファイルを整理して、このZIPのファイルをルートへ配置
+3. `public` フォルダ内の `index.html` と `server.js`、`package.json`、`README.md` を含める
+4. GitHubにCommit
+5. Renderの自動デプロイ完了後、サイトを Ctrl+F5 で更新
 
 ## Render設定
-- Source: GitHub repository
-- Language: Node
 - Build Command: `npm install`
 - Start Command: `npm start`
-- Root Directory: 空欄
-- Instance: Free（試験プレイ向け）
-
-Environment Variables:
-- `OPENAI_API_KEY`: 自分のOpenAI APIキー（秘密にしてください）
-- `OPENAI_MODEL`: 任意。省略時は `gpt-4.1-mini`
-
-## GitHubへ置く時の注意
-ZIPファイルそのものをリポジトリに置くのではなく、ZIPを解凍し、中身のファイルと `public` フォルダをリポジトリの一番上（ルート）へアップロードしてください。
-ルートに `package.json` と `server.js` が並び、`public` フォルダの中に `index.html` と `characters.json` がある構成です。
+- Environment: `OPENAI_API_KEY` を設定
+- 任意: `OPENAI_MODEL`（既定は `gpt-4.1-mini`）
 
 ## 注意
-- API利用料金はChatGPTの月額契約とは別です。
-- Render無料インスタンスは停止・再起動することがあり、サーバー内の `world-save.json` が永続保存される保証はありません。大切な長期セーブには外部DB対応が必要です。
-- キャラクター設定データは試作・要約版で、全キャラの公式設定を網羅したものではありません。
+- `world-save.json` はサーバー上に自動作成されます。Render無料環境では再起動・再デプロイで消える場合があります。長期保存には外部DBが必要です。
+- キャラ名鑑は初期サンプル10人です。完全な公式キャスト網羅ではありません。
+- NPCの日常イベントは簡易自動生成、会話や場面描写はOpenAI APIを使います。
+- AI API利用料が発生します。キーはGitHubへ絶対にアップロードしないでください。

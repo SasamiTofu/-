@@ -1,42 +1,47 @@
-import express from "express";
-import dotenv from "dotenv";
-import fs from "node:fs/promises";
-import path from "node:path";
-dotenv.config();
-const app=express(); app.use(express.json({limit:"1mb"})); app.use(express.static("public"));
-const DB=path.resolve("world-save.json"), key=process.env.OPENAI_API_KEY, model=process.env.OPENAI_MODEL||"gpt-4.1-mini";
-const blank=()=>({world:{day:1,location:"トレセン学園",events:[]},player:{name:"あなた",profile:""},characters:{},storyLog:[],posts:[]});
-async function load(){try{return JSON.parse(await fs.readFile(DB,"utf8"))}catch{return blank()}}
-async function save(d){await fs.writeFile(DB,JSON.stringify(d,null,2),"utf8")}
-const db=await load();
-function charState(name){db.characters[name]??={relation:{affection:0,trust:0,rivalry:0,dependence:0,summary:"まだ交流が少ない。"},memories:[],chat:[],profile:{}};return db.characters[name]}
-app.get("/api/state",(req,res)=>res.json(db));
-app.get("/api/cast",async(req,res)=>{try{const cast=JSON.parse(await fs.readFile(path.resolve("public/characters.json"),"utf8"));for(const n of Object.keys(cast))charState(n);res.json(Object.keys(cast))}catch(e){res.status(500).json({error:e.message})}});
-app.post("/api/player",(req,res)=>{db.player={...db.player,...req.body};save(db);res.json({ok:true})});
-app.post("/api/character/:name/relation",(req,res)=>{let c=charState(req.params.name);c.relation={...c.relation,...req.body};save(db);res.json(c.relation)});
-app.post("/api/board",(req,res)=>{db.posts.unshift({text:req.body.text||"",date:new Date().toISOString(),author:"匿名"});db.posts=db.posts.slice(0,200);save(db);res.json(db.posts)});
-app.post("/api/ai",async(req,res)=>{
- if(!key)return res.status(500).json({error:"OPENAI_API_KEYが未設定です"});
- const b=req.body||{}, name=b.character||"";
- const c=name?charState(name):null;
- const canon=JSON.parse(await fs.readFile(path.resolve("public/characters.json"),"utf8"));
- const profile=(c?.profile&&Object.keys(c.profile).length)?c.profile:(canon[name]||{});
- let instructions,input;
- const memory=`主人公プロフィール:${JSON.stringify(db.player)}\n世界状態:${JSON.stringify(db.world)}\n対象キャラ:${name}\nキャラ設定(ゲーム版優先の要約データ):${JSON.stringify(profile)}\n主人公との関係値:${JSON.stringify(c?.relation||{})}\nこのキャラが覚えている重要な思い出:${JSON.stringify(c?.memories||[])}\n直近の個別会話:${JSON.stringify(c?.chat?.slice(-12)||[])}\n直近の世界ログ:${JSON.stringify(db.storyLog.slice(-15))}`;
- if(b.type==="story"){instructions="ウマ娘世界の没入型シミュレーション小説の描写担当。ゲーム版のキャラ設定を優先し、アニメ・漫画独自設定を混ぜない。ユーザーの意図を保ち、情景・仕草・空気・キャラの反応を描写する。台詞は話者が分かるように分け、読み応えある数段落で自然な日本語。ユーザーの行動を勝手に決め切らない。設定や記憶にない事実を断定しない。"+memory;input=`ユーザーの行動:${b.action}\n直近の流れ:${JSON.stringify(b.history||[])}`;}
- else if(b.type==="advice"){instructions="物語の次の行動候補を、状況と記憶を踏まえて3つ提案。短く具体的、方向性の異なる案を番号付きで出す。"+memory;input=`入力:${b.action||"自由行動"}\n直近:${JSON.stringify(b.history||[])}`;}
- else if(b.type==="inbox"){instructions="あなたはウマ娘世界で暮らす登場人物。主人公に自発的に送る短い個別メッセージを、キャラの性格と関係性に合わせて自然に作る。挨拶、誘い、相談、近況、噂などバリエーションを持たせる。公式台詞の引用はしない。"+memory;input="主人公に自分から連絡するメッセージを1通書いて。";}
- else if(b.type==="chat"){instructions=`あなたは${name}との個別メッセージ会話。ゲーム版のキャラ設定を優先し、参考設定から口調や考え方を自然に表現。主人公との関係と過去の会話・思い出を忘れず、関係を急変させない。公式台詞の引用でなく新しい会話として返す。設定データにない事実は断定しない。`+memory;input=b.message||"";}
- else return res.status(400).json({error:"不明なAIモード"});
- try{const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({model,instructions,input})});const d=await r.json();if(!r.ok)return res.status(r.status).json({error:d.error?.message||"APIエラー"});const text=d.output?.flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\n")||"返答なし";
- if(b.type==="inbox"){c.chat.push({role:"assistant",content:text});c.chat=c.chat.slice(-80);}
- if(b.type==="story"){db.storyLog.push({day:db.world.day,action:b.action,result:text});db.storyLog=db.storyLog.slice(-250);if(name){c.chat.push({role:"user",content:b.action},{role:"assistant",content:text});c.chat=c.chat.slice(-80);}}
- if(b.type==="chat"){c.chat.push({role:"user",content:b.message},{role:"assistant",content:text});c.chat=c.chat.slice(-80);}
- if(b.type==="advice"){}
- await save(db);res.json({text});
- }catch(e){res.status(500).json({error:e.message})}
-});
-app.post("/api/memory/:name",(req,res)=>{let c=charState(req.params.name);if(req.body.memory)c.memories.unshift({text:req.body.memory,date:new Date().toISOString()});c.memories=c.memories.slice(0,100);if(req.body.relation)c.relation={...c.relation,...req.body.relation};save(db);res.json(c)});
-app.post("/api/world/advance",(req,res)=>{db.world.day++;db.world.events.unshift(req.body.event||"新しい一日が始まった");db.world.events=db.world.events.slice(0,100);save(db);res.json(db.world)});
-app.post("/api/inbox",async(req,res)=>{try{const cast=JSON.parse(await fs.readFile(path.resolve("public/characters.json"),"utf8"));const names=Object.keys(cast);const name=names[Math.floor(Math.random()*names.length)];charState(name);const r=await fetch("http://localhost:"+ (process.env.PORT||3000)+"/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"inbox",character:name})});const d=await r.json();if(!r.ok)return res.status(r.status).json(d);res.json({count:1,messages:[{name,text:d.text}]})}catch(e){res.status(500).json({error:e.message})}});
-app.listen(process.env.PORT||3000,()=>console.log("トレセン・ワールド起動 http://localhost:3000"));
+const express = require("express");
+const fs = require("fs");
+const path = require("path");
+require("dotenv").config();
+const app = express();
+app.use(express.json({limit:"2mb"}));
+app.use(express.static(path.join(__dirname,"public")));
+const SAVE=path.join(__dirname,"world-save.json");
+const defaultState={
+ started:false, day:1, time:"朝", location:"トレセン学園・正門", player:{name:"",appearance:"",personality:"",department:"",background:"",goal:"",extra:"",age:"",gender:"",stats:{体力:70,気力:70,学園生活:0,トレーニング:0}},
+ cast:[
+ {name:"スペシャルウィーク",profile:"明るく前向き。努力家で、仲間と一緒に夢を追う。",department:"トレーニング",affection:0,trust:0,rivalry:0,dependence:0,summary:"まだ出会っていない",history:[]},
+ {name:"サイレンススズカ",profile:"静かで芯が強い。自分の走りを追求する。",department:"トレーニング",affection:0,trust:0,rivalry:0,dependence:0,summary:"まだ出会っていない",history:[]},
+ {name:"トウカイテイオー",profile:"明るく自信家。大きな夢を持ち、挑戦を楽しむ。",department:"トレーニング",affection:0,trust:0,rivalry:0,dependence:0,summary:"まだ出会っていない",history:[]},
+ {name:"メジロマックイーン",profile:"上品で誇り高い。礼儀正しく努力を重ねる。",department:"トレーニング",affection:0,trust:0,rivalry:0,dependence:0,summary:"まだ出会っていない",history:[]},
+ {name:"ゴールドシップ",profile:"自由奔放で予測不能。独特の発想で周囲を振り回す。",department:"トレーニング",affection:0,trust:0,rivalry:0,dependence:0,summary:"まだ出会っていない",history:[]},
+ {name:"ダイワスカーレット",profile:"負けず嫌いで努力家。強い自負と情熱を持つ。",department:"トレーニング",affection:0,trust:0,rivalry:0,dependence:0,summary:"まだ出会っていない",history:[]},
+ {name:"ウオッカ",profile:"気取らず豪快。かっこよさに憧れ、勝負に熱い。",department:"トレーニング",affection:0,trust:0,rivalry:0,dependence:0,summary:"まだ出会っていない",history:[]},
+ {name:"ナイスネイチャ",profile:"気さくで現実的。自分を卑下しがちだが優しい。",department:"トレーニング",affection:0,trust:0,rivalry:0,dependence:0,summary:"まだ出会っていない",history:[]},
+ {name:"ライスシャワー",profile:"内気で優しい。誰かを傷つけることを恐れる。",department:"トレーニング",affection:0,trust:0,rivalry:0,dependence:0,summary:"まだ出会っていない",history:[]},
+ {name:"ミホノブルボン",profile:"規律を重んじ、目標に向かって淡々と努力する。",department:"トレーニング",affection:0,trust:0,rivalry:0,dependence:0,summary:"まだ出会っていない",history:[]}
+ ],
+ inbox:[],board:[{title:"新学期、学園に新しい生徒が来るらしい",author:"匿名",body:"正門で見かけたって話、ほんと？",replies:2,day:1}],logs:[],memories:{},unread:0
+};
+let state=load();
+function load(){try{return JSON.parse(fs.readFileSync(SAVE,"utf8"))}catch{return structuredClone(defaultState)}}
+function save(){fs.writeFileSync(SAVE,JSON.stringify(state,null,2))}
+function log(text){state.logs.unshift({day:state.day,time:state.time,text});state.logs=state.logs.slice(0,80)}
+app.get("/api/state",(req,res)=>res.json(state));
+app.post("/api/newgame",(req,res)=>{state=structuredClone(defaultState);state.player={...state.player,...req.body};state.started=true;state.day=1;state.time="朝";state.location="トレセン学園・正門";log(`${state.player.name}はトレセン学園にやってきた。`);save();res.json(state)});
+app.post("/api/player",(req,res)=>{state.player={...state.player,...req.body};save();res.json(state.player)});
+app.post("/api/action",async(req,res)=>{const {action}=req.body;state.day++;state.time=["朝","昼","夕方","夜"][state.day%4];state.player.stats.体力=Math.max(0,Math.min(100,state.player.stats.体力-8));state.player.stats.気力=Math.max(0,Math.min(100,state.player.stats.気力-3));state.player.stats.学園生活+=1;state.location=action.includes("トレ")?"トレーニング場":action.includes("掲示板")?"学園掲示板":action.includes("休")?"寮":"学園内";log(`あなたは「${action}」を選んだ。`);await npcTick();save();res.json({state,story:await ai(`主人公が「${action}」を行った場面を小説風に描写。景色、仕草、心理、会話を含め、最低3段落。主人公名:${state.player.name}。現在:${state.day}日目${state.time}。`)})});
+app.get("/api/cast",(req,res)=>res.json(state.cast));
+app.get("/api/character/:name",(req,res)=>res.json(state.cast.find(c=>c.name===req.params.name)||{}));
+app.post("/api/chat",async(req,res)=>{let {name,message}=req.body;let c=state.cast.find(x=>x.name===name);if(!c)return res.status(404).json({error:"キャラが見つかりません"});let story=await ai(`${name}との自由会話。キャラ設定:${c.profile}。主人公設定:${JSON.stringify(state.player)}。関係性:${c.summary}。プレイヤーの発言:${message}。会話として自然に返答し、地の文も加えて小説風に。`);c.history.push({day:state.day,from:"player",text:message},{day:state.day,from:name,text:story});c.affection+=1;c.trust+=1;c.summary="会話を重ねている";log(`${name}と会話した。`);save();res.json({story,character:c})});
+app.post("/api/inbox",(req,res)=>{state.inbox.unshift({id:Date.now(),from:req.body.from||state.cast[Math.floor(Math.random()*state.cast.length)].name,text:req.body.text||"今、少し話せる？",day:state.day,read:false});state.unread++;save();res.json(state.inbox)});
+app.get("/api/inbox",(req,res)=>res.json(state.inbox));
+app.post("/api/inbox/read/:id",(req,res)=>{let m=state.inbox.find(x=>x.id==req.params.id);if(m&&!m.read){m.read=true;state.unread=Math.max(0,state.unread-1)}save();res.json(state.inbox)});
+app.get("/api/board",(req,res)=>res.json(state.board));
+app.post("/api/board",(req,res)=>{state.board.unshift({title:req.body.title,author:"匿名",body:req.body.body,replies:0,day:state.day});save();res.json(state.board)});
+app.post("/api/board/reply",(req,res)=>{let t=state.board.find(x=>x.title===req.body.title);if(t)t.replies++;state.board.unshift({title:"Re: "+req.body.title,author:"匿名",body:req.body.body,replies:0,day:state.day});save();res.json(state.board)});
+app.post("/api/world/advance",async(req,res)=>{state.day++;state.time="朝";await npcTick();save();res.json({state,story:await ai("学園で今日起こった出来事を長めの小説風に描写。NPCの自律生活も含める。")})});
+app.get("/api/logs",(req,res)=>res.json(state.logs));
+app.post("/api/ai",async(req,res)=>res.json({text:await ai(req.body.prompt||"")})); 
+async function ai(prompt){if(!process.env.OPENAI_API_KEY)return "（APIキー未設定のため簡易描写）学園の風が吹き抜け、周囲の生徒たちがそれぞれの日常を送っている。";try{let r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+process.env.OPENAI_API_KEY},body:JSON.stringify({model:process.env.OPENAI_MODEL||"gpt-4.1-mini",input:prompt})});let j=await r.json();return j.output?.flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\n")||"描写を取得できませんでした。"}catch(e){return "AI接続に失敗しました。APIキーとRenderのログを確認してください。"}}
+async function npcTick(){let c=state.cast[Math.floor(Math.random()*state.cast.length)];state.board.unshift({title:"学園の小さな噂："+c.name,author:"匿名",body:`今日、${c.name}が誰かと話していたらしい。何の話だったんだろう？`,replies:Math.floor(Math.random()*5),day:state.day});state.board=state.board.slice(0,60);if(Math.random()<.65)state.inbox.unshift({id:Date.now()+Math.floor(Math.random()*1000),from:c.name,text:["今日、学園で見かけたよ。元気？","今度一緒に話さない？","ちょっと気になることがあるんだ。"][Math.floor(Math.random()*3)],day:state.day,read:false});state.unread=state.inbox.filter(x=>!x.read).length;log(`${c.name}が学園で過ごしている。`)}
+app.listen(process.env.PORT||3000,()=>console.log("Tresen World running"));
